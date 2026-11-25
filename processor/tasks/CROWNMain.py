@@ -53,8 +53,12 @@ class CROWNRun(CROWNExecuteBase):
     def workflow_requires(self):
         requirements = {}
         requirements["dataset"] = {}
+        # every build combination, also when only some branches of this nick run
+        # (--CROWNRun-branches): req would pass that branch selection on to CROWNBuild,
+        # whose branches are the (sample type, era) builds of the whole production
         requirements["crown_build"] = CROWNBuild.req(
             self,
+            branches=(),
             htcondor_request_cpus=self.htcondor_request_cpus,
         )
         return requirements
