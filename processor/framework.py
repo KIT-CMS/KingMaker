@@ -36,12 +36,19 @@ RUN_ID = os.environ.setdefault("KINGMAKER_RUN_ID", f"{os.getpid()}_{int(time.tim
 
 law.contrib.load("wlcg", "htcondor", "singularity")
 
-# Setting this option to False avoids additional WebDAV requests
-# and it halves the requests to the storage door
+# Setting RETRIEVE_BEARER_TOKEN to False avoids additional WebDAV requests
+# and it halves the requests to the storage door.
+# KEEP_ALIVE False opens a new connection for every WebDAV request: a job checks
+# its outputs at the start and uploads them after the run, and after more than
+# about an hour the kept-alive connections of the start are dead, so the upload
+# timed out on each of them in turn (smrun2_test_v8a, 2026-11-25).
 _wlcg_fs = law.wlcg.WLCGFileSystem.default_instance
 if _wlcg_fs is not None:
-    _wlcg_fs.file_interface.gfal_options.setdefault("boolean", []).append(
-        ("HTTP PLUGIN", "RETRIEVE_BEARER_TOKEN", False)
+    _wlcg_fs.file_interface.gfal_options.setdefault("boolean", []).extend(
+        [
+            ("HTTP PLUGIN", "RETRIEVE_BEARER_TOKEN", False),
+            ("HTTP PLUGIN", "KEEP_ALIVE", False),
+        ]
     )
 
 # try to get the terminal width, if this fails, we are probably in a remote job, set it to 140
