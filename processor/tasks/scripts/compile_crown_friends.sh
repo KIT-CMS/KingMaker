@@ -12,6 +12,7 @@ BUILDDIR=${9}
 QUANTITIESMAP=${10}
 SPDLOG_PREBUILT_LIB=${11}
 SPDLOG_PREBUILT_INCLUDE=${12}
+NANOAOD_VERSION=${13:-none}
 
 echo "--- CROWN Friends Compilation ---"
 echo "Crown folder: ${CROWNFOLDER}"
@@ -50,6 +51,7 @@ if cmake "${CROWNFOLDER}" \
     -DQUANTITIESMAP="${QUANTITIESMAP}" \
     -DSPDLOG_PREBUILT_LIB="${SPDLOG_PREBUILT_LIB}" \
     -DSPDLOG_PREBUILT_INCLUDE="${SPDLOG_PREBUILT_INCLUDE}" \
+    -DNANOAOD_VERSION="${NANOAOD_VERSION}" \
     -DCMAKE_PREFIX_PATH="$(root-config --prefix)" \
     -B"${BUILDDIR}" 2>&1 | tee "${BUILDDIR}/cmake.log"; then
     echo "CMake finished successfully"

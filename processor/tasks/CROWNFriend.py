@@ -5,7 +5,7 @@ import shutil
 import tarfile
 import subprocess
 import law
-from framework import console, HTCondorWorkflow
+from framework import console, HTCondorWorkflow, build_version
 from CROWNMain import CROWNRun
 from helpers.helpers import create_abspath
 from CROWNBase import CROWNExecuteBase
@@ -280,6 +280,10 @@ class CROWNBuildFriend(CROWNBuildBase, HTCondorWorkflow, law.LocalWorkflow):
     def create_branch_map(self):
         return {0: None}
 
+    def build_name(self):
+        # one build per (sample_type, era, NanoAOD version), as for the ntuples
+        return "_".join(filter(None, [self.sample_type, self.era, build_version(self.era, self.nanoAOD_version)]))
+
     def workflow_requires(self):
         requirements = {}
         requirements["Ntuples"] = CROWNRun.req(self)
@@ -300,7 +304,7 @@ class CROWNBuildFriend(CROWNBuildBase, HTCondorWorkflow, law.LocalWorkflow):
     def htcondor_output_directory(self):
         friend_tag = self.friend_mapping[self.friend_config]["friend_tag"]
         return self.local_dir_target(
-            f"htcondor_files/build_friend/{self.analysis}_{friend_tag}_{self.sample_type}_{self.era}"
+            f"htcondor_files/build_friend/{self.analysis}_{friend_tag}_{self.build_name()}"
         )
 
     def htcondor_job_config(self, config, job_num, branches):
@@ -318,7 +322,7 @@ class CROWNBuildFriend(CROWNBuildBase, HTCondorWorkflow, law.LocalWorkflow):
     def output(self):
         friend_tag = self.friend_mapping[self.friend_config]["friend_tag"]
         target = self.remote_target(
-            f"crown_friends_{self.analysis}_{friend_tag}_{self.sample_type}_{self.era}.tar.gz"
+            f"crown_friends_{self.analysis}_{friend_tag}_{self.build_name()}.tar.gz"
         )
         return target
 
@@ -344,7 +348,7 @@ class CROWNBuildFriend(CROWNBuildBase, HTCondorWorkflow, law.LocalWorkflow):
         _friend_config = str(self.friend_config)
         _friend_tag = str(friend_tag)
         # also use the tag for the local tarball creation
-        _tag = f"{self.production_tag}/CROWNFriend_{_analysis}_{_friend_config}_{_friend_tag}_{_sample_type}_{_era}"
+        _tag = f"{self.production_tag}/CROWNFriend_{_analysis}_{_friend_config}_{_friend_tag}_{self.build_name()}"
         _install_dir = os.path.join(str(self.install_dir), _tag)
         _build_dir = os.path.join(str(self.build_dir), _tag)
         _crown_path = self.crown_source_path()
@@ -404,6 +408,7 @@ class CROWNBuildFriend(CROWNBuildBase, HTCondorWorkflow, law.LocalWorkflow):
             convert_to_comma_seperated(quantities_map_paths),  # QUANTITIESMAP=$10
             _spdlog_lib,  # SPDLOG_PREBUILT_LIB=$11
             _spdlog_include,  # SPDLOG_PREBUILT_INCLUDE=$12
+            build_version(_era, self.nanoAOD_version) or "none",  # NANOAOD_VERSION=$13
         ]
         self.run_command_readable(self.wrap_command(command))
 

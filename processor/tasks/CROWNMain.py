@@ -357,7 +357,7 @@ class CROWNBuild(CROWNBuildBase, HTCondorWorkflow, law.LocalWorkflow):
             if filename.endswith(".tar.gz"):
                 return None
             if filename.startswith(f"{_config}") and not filename.endswith(
-                f"{_sample_type}_{_era}"
+                "_".join(filter(None, [_sample_type, _era, _version]))
             ):
                 return None
             return tarinfo
