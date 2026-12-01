@@ -81,7 +81,7 @@ class CROWNRun(CROWNExecuteBase):
             branches[int(filecounter / files_per_task)].append(filename)
         sample_info = {
             key: inputdata[key]
-            for key in ["nick", "xsec", "nevents", "generator_weight"]
+            for key in ["nick", "xsec", "nevents", "generator_weight", "stxs"]
             if key in inputdata
         }
         for x in branches:
@@ -164,7 +164,7 @@ class CROWNRun(CROWNExecuteBase):
                 with tarfile.open(_tarballpath, "r:gz") as tar:
                     tar.extractall(_workdir)
                 open(_donefile, "w").close()
-        # provide the sample information (nick, xsec, nevents, generator_weight) to CROWN
+        # provide the sample information (nick, xsec, nevents, generator_weight, stxs) to CROWN
         _sample_json = f"sample_info_{self.nick}.json"
         _abs_sample_json = os.path.join(_workdir, _sample_json)
         _tmp_sample_json = f"{_abs_sample_json}.{os.getpid()}.tmp"
