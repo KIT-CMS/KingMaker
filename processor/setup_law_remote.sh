@@ -71,7 +71,7 @@ action() {
 
     # # add law to path
     # # law
-    _addpy "${SPAWNPOINT}/law"
+    _addpy "${SPAWNPOINT}/law/src"
     _addbin "${SPAWNPOINT}/law/bin"
 
     # tasks

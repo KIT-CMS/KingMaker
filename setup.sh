@@ -417,7 +417,7 @@ action() {
     }
 
     # law
-    _addpy "${BASE_DIR}/law"
+    _addpy "${BASE_DIR}/law/src"
     _addbin "${BASE_DIR}/law/bin"
     source "$( law completion )"
     if [[ "$?" -eq "1" ]]; then
