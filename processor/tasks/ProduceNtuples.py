@@ -168,7 +168,11 @@ class ProduceNtuples(ProduceBase):
         # only build the (sample_type, era, NanoAOD version) combinations actually used by the requested samples
         required_build_combinations = sorted(
             {
-                (info["sample_type"], info["era"], build_version(info["era"], info["nanoAOD_version"]))
+                (
+                    info["sample_type"],
+                    info["era"],
+                    build_version(info["era"], info["nanoAOD_version"]),
+                )
                 for info in data["details"].values()
             }
         )

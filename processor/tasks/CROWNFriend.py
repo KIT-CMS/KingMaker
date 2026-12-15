@@ -261,7 +261,16 @@ class CROWNBuildFriend(CROWNBuildBase, HTCondorWorkflow, law.LocalWorkflow):
 
     def build_name(self):
         # one build per (sample_type, era, NanoAOD version), as for the ntuples
-        return "_".join(filter(None, [self.sample_type, self.era, build_version(self.era, self.nanoAOD_version)]))
+        return "_".join(
+            filter(
+                None,
+                [
+                    self.sample_type,
+                    self.era,
+                    build_version(self.era, self.nanoAOD_version),
+                ],
+            )
+        )
 
     def workflow_requires(self):
         requirements = {}

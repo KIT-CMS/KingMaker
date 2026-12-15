@@ -11,7 +11,13 @@ import time
 import json
 import hashlib
 from CROWNBase import CROWNBuildBase, CROWNLocalBuildBase
-from framework import console, Task, resolve_nanoAOD_version, build_version, HTCondorWorkflow
+from framework import (
+    console,
+    Task,
+    resolve_nanoAOD_version,
+    build_version,
+    HTCondorWorkflow,
+)
 from helpers.helpers import create_abspath
 from CROWNBase import CROWNExecuteBase
 from helpers.helpers import get_alternate_file_uri
@@ -144,7 +150,9 @@ class CROWNRun(CROWNExecuteBase):
         )
         # samples with another NanoAOD version than the default of their era have their own executable
         _version = build_version(_era, self.nanoAOD_version)
-        _executable_tag = "_".join(filter(None, [self.config, _sample_type, _era, _version]))
+        _executable_tag = "_".join(
+            filter(None, [self.config, _sample_type, _era, _version])
+        )
         _tarball_name = f"crown_{self.analysis}_{_executable_tag}.tar.gz"
         _tarball = next(
             t
@@ -278,7 +286,11 @@ class CROWNBuild(CROWNBuildBase, HTCondorWorkflow, law.LocalWorkflow):
 
     def output(self):
         _executable_tag = "_".join(
-            filter(None, [self.config] + [self.branch_data[k] for k in ("sample_type", "era", "version")])
+            filter(
+                None,
+                [self.config]
+                + [self.branch_data[k] for k in ("sample_type", "era", "version")],
+            )
         )
         return self.remote_target(f"crown_{self.analysis}_{_executable_tag}.tar.gz")
 
@@ -291,7 +303,9 @@ class CROWNBuild(CROWNBuildBase, HTCondorWorkflow, law.LocalWorkflow):
         _sample_type = self.branch_data["sample_type"]
         _era = self.branch_data["era"]
         _version = self.branch_data["version"]
-        _tag = f"{self.production_tag}/CROWN_{_analysis}_" + "_".join(filter(None, [_config, _sample_type, _era, _version]))
+        _tag = f"{self.production_tag}/CROWN_{_analysis}_" + "_".join(
+            filter(None, [_config, _sample_type, _era, _version])
+        )
         _install_dir = os.path.join(str(self.install_dir), _tag)
         _build_dir = os.path.join(str(self.build_dir), _tag)
         _crown_path = self.crown_source_path()

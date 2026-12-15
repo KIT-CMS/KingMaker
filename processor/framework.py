@@ -75,8 +75,14 @@ class NanoAODVersions(Enum):
 
 # NanoAOD version of the samples of each era (as CROWN's ERA_NANOAOD_VERSION_DEFAULTS)
 ERA_NANOAOD_VERSION_DEFAULTS = {
-    **{era: NanoAODVersions.v9.value for era in ["2016preVFP", "2016postVFP", "2017", "2018"]},
-    **{era: NanoAODVersions.v12.value for era in ["2022preEE", "2022postEE", "2023preBPix", "2023postBPix"]},
+    **{
+        era: NanoAODVersions.v9.value
+        for era in ["2016preVFP", "2016postVFP", "2017", "2018"]
+    },
+    **{
+        era: NanoAODVersions.v12.value
+        for era in ["2022preEE", "2022postEE", "2023preBPix", "2023postBPix"]
+    },
     **{era: NanoAODVersions.v15.value for era in ["2024", "2025", "2026"]},
 }
 
