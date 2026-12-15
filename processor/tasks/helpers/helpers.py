@@ -4,7 +4,7 @@ import re
 import traceback
 import logging
 from law.logger import get_logger
-from XRootD.client import FileSystem
+from XRootD.client import File, FileSystem
 from XRootD.client.flags import StatInfoFlags
 
 # Get law loggers for this module
@@ -129,8 +129,12 @@ def get_alternate_file_uri(
     # servers given in the list, the original file is returned.
     for xrootd_server in xrootd_servers:
         status, stat_info = get_xrootd_client(xrootd_server).stat(path)
-        if status.ok:
-            if (stat_info.flags & StatInfoFlags.IS_READABLE) > 0:
-                return f"{xrootd_server.rstrip('/')}///{path.lstrip('/')}"
+        if status.ok and (stat_info.flags & StatInfoFlags.IS_READABLE) > 0:
+            uri = f"{xrootd_server.rstrip('/')}///{path.lstrip('/')}"
+            # some redirectors (e.g. INFN) pass stat for files they cannot open
+            f = File()
+            if f.open(uri, timeout=60)[0].ok:
+                f.close()
+                return uri
 
     return file
