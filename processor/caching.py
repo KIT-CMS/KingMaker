@@ -6,7 +6,7 @@ import atexit
 import law
 import hashlib
 from threading import Lock
-from law.util import no_value, flatten
+from law.util import flatten
 from law.logger import get_logger
 
 logger = get_logger("custom.caching")
@@ -181,15 +181,7 @@ class CachedWLCGFileTarget(law.wlcg.WLCGFileTarget):
 class CachedSiblingFileCollection(law.target.collection.SiblingFileCollection):
     cache_ttl = 86400
 
-    def _iter_state(
-        self,
-        existing=True,
-        optional_existing=no_value,
-        basenames=None,
-        keys=False,
-        unpack=True,
-        exists_func=None,
-    ):
+    def _iter_state(self, *, basenames=None, **kwargs):
         collection_key = _get_collection_key(self.targets)
         all_targets = flatten(
             self.targets.values() if isinstance(self.targets, dict) else self.targets
@@ -203,9 +195,7 @@ class CachedSiblingFileCollection(law.target.collection.SiblingFileCollection):
         if is_cached:
             # Mock the basenames list so the parent class bypasses the grid check automatically
             basenames = {os.path.basename(t.path) for t in all_targets}
-            return super()._iter_state(
-                existing, optional_existing, basenames, keys, unpack, exists_func
-            )
+            return super()._iter_state(basenames=basenames, **kwargs)
 
         # 2. If not cached (or incomplete), fetch live directory contents
         if basenames is None:
@@ -221,9 +211,7 @@ class CachedSiblingFileCollection(law.target.collection.SiblingFileCollection):
         if all_present and all_targets:
             _queue_cache_update(collection_key, {"ts": time.time()})
 
-        return super()._iter_state(
-            existing, optional_existing, basenames, keys, unpack, exists_func
-        )
+        return super()._iter_state(basenames=basenames, **kwargs)
 
 
 class CachedNestedSiblingFileCollection(
@@ -231,15 +219,7 @@ class CachedNestedSiblingFileCollection(
 ):
     cache_ttl = 86400
 
-    def _iter_state(
-        self,
-        existing=True,
-        optional_existing=no_value,
-        basenames=None,
-        keys=False,
-        unpack=True,
-        exists_func=None,
-    ):
+    def _iter_state(self, *, basenames=None, **kwargs):
         collection_key = _get_collection_key(self.targets)
         all_targets = flatten(
             self.targets.values() if isinstance(self.targets, dict) else self.targets
@@ -257,9 +237,7 @@ class CachedNestedSiblingFileCollection(
                 basenames.setdefault(t.parent.abspath, set()).add(
                     os.path.basename(t.path)
                 )
-            return super()._iter_state(
-                existing, optional_existing, basenames, keys, unpack, exists_func
-            )
+            return super()._iter_state(basenames=basenames, **kwargs)
 
         # 2. If not cached, fetch live directory contents for all unique directories
         if basenames is None:
@@ -280,6 +258,4 @@ class CachedNestedSiblingFileCollection(
         if all_present and all_targets:
             _queue_cache_update(collection_key, {"ts": time.time()})
 
-        return super()._iter_state(
-            existing, optional_existing, basenames, keys, unpack, exists_func
-        )
+        return super()._iter_state(basenames=basenames, **kwargs)

@@ -58,7 +58,7 @@ action() {
     export ANALYSIS_DATA_PATH="${ANALYSIS_PATH}/data"
 
     # law
-    _addpy "${BASE_DIR}/law"
+    _addpy "${BASE_DIR}/law/src"
     _addbin "${BASE_DIR}/law/bin"
 
     # tasks
