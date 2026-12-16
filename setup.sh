@@ -383,7 +383,7 @@ action() {
                 do
                     continue
                 done
-                luigid --background --logdir logs --state-path luigid_state.pickle --port=${LUIGIPORT}
+                LUIGI_CONFIG_PATH="${BASE_DIR}/lawluigi_configs/luigid.cfg" luigid --background --logdir logs --state-path luigid_state.pickle --port=${LUIGIPORT}
                 echo "Luigi scheduler started on port ${LUIGIPORT}, setting LUIGIPORT to ${LUIGIPORT}"
             else
                 # first get the (first) PID
